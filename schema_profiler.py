@@ -142,7 +142,7 @@ class SchemaProfiler:
             "One-sentence description:"
         )
         try:
-            return self.llm.invoke(prompt).content.strip().rstrip(".") + "."
+            return self.llm.invoke(prompt).text.strip().rstrip(".") + "."
         except Exception as e:
             # Don't let one bad call break profiling — fall back gracefully
             return f"Table containing columns: {col_str[:120]}."

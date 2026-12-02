@@ -35,3 +35,10 @@ Thumbs.db
 *.tmp
 tmp/
 benchmark_results/
+
+# Built locally by scripts/build_large_schema_db.py
+large_schema*.db
+
+# Downloaded Spider benchmark data
+spider_data/
+__MACOSX/

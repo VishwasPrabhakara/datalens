@@ -1,0 +1,248 @@
+[
+  {
+    "id": "count_products",
+    "difficulty": "easy",
+    "question": "How many products are there?",
+    "reference_sql": "SELECT COUNT(*) FROM Products"
+  },
+  {
+    "id": "discontinued_products",
+    "difficulty": "easy",
+    "question": "How many products are discontinued?",
+    "reference_sql": "SELECT COUNT(*) FROM Products WHERE Discontinued = 1"
+  },
+  {
+    "id": "usa_suppliers",
+    "difficulty": "easy",
+    "question": "List the company names of suppliers located in the USA.",
+    "reference_sql": "SELECT CompanyName FROM Suppliers WHERE Country = 'USA'"
+  },
+  {
+    "id": "most_expensive_product",
+    "difficulty": "easy",
+    "question": "What is the name of the most expensive product?",
+    "reference_sql": "SELECT ProductName FROM Products ORDER BY UnitPrice DESC LIMIT 1"
+  },
+  {
+    "id": "customers_per_country",
+    "difficulty": "easy",
+    "question": "How many customers are there in each country?",
+    "reference_sql": "SELECT Country, COUNT(*) FROM Customers GROUP BY Country"
+  },
+  {
+    "id": "count_orders",
+    "difficulty": "easy",
+    "question": "How many orders are there in total?",
+    "reference_sql": "SELECT COUNT(*) FROM Orders"
+  },
+  {
+    "id": "shipper_names",
+    "difficulty": "easy",
+    "question": "List all shipper company names.",
+    "reference_sql": "SELECT CompanyName FROM Shippers"
+  },
+  {
+    "id": "low_stock_products",
+    "difficulty": "easy",
+    "question": "Which products have fewer than 10 units in stock? List product names.",
+    "reference_sql": "SELECT ProductName FROM Products WHERE UnitsInStock < 10"
+  },
+  {
+    "id": "avg_product_price",
+    "difficulty": "easy",
+    "question": "What is the average unit price of products?",
+    "reference_sql": "SELECT AVG(UnitPrice) FROM Products"
+  },
+  {
+    "id": "london_employees",
+    "difficulty": "easy",
+    "question": "List the first and last names of employees based in London.",
+    "reference_sql": "SELECT FirstName, LastName FROM Employees WHERE City = 'London'"
+  },
+  {
+    "id": "category_names",
+    "difficulty": "easy",
+    "question": "List all category names.",
+    "reference_sql": "SELECT CategoryName FROM Categories"
+  },
+  {
+    "id": "orders_2020",
+    "difficulty": "easy",
+    "question": "How many orders were placed in 2020?",
+    "reference_sql": "SELECT COUNT(*) FROM Orders WHERE strftime('%Y', OrderDate) = '2020'"
+  },
+  {
+    "id": "avg_freight",
+    "difficulty": "easy",
+    "question": "What is the average freight cost per order?",
+    "reference_sql": "SELECT AVG(Freight) FROM Orders"
+  },
+  {
+    "id": "products_per_category",
+    "difficulty": "medium",
+    "question": "How many products are in each category? Show category name and count.",
+    "reference_sql": "SELECT c.CategoryName, COUNT(*) FROM Products p JOIN Categories c ON p.CategoryID = c.CategoryID GROUP BY c.CategoryID"
+  },
+  {
+    "id": "orders_per_employee",
+    "difficulty": "medium",
+    "question": "How many orders has each employee handled? Show first name, last name and order count.",
+    "reference_sql": "SELECT e.FirstName, e.LastName, COUNT(*) FROM Orders o JOIN Employees e ON o.EmployeeID = e.EmployeeID GROUP BY e.EmployeeID"
+  },
+  {
+    "id": "orders_per_shipper",
+    "difficulty": "medium",
+    "question": "How many orders did each shipper ship? Show shipper company name and count.",
+    "reference_sql": "SELECT s.CompanyName, COUNT(*) FROM Orders o JOIN Shippers s ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID"
+  },
+  {
+    "id": "top_customers_by_orders",
+    "difficulty": "medium",
+    "question": "Which 5 customers placed the most orders? Show company name and order count.",
+    "reference_sql": "SELECT c.CompanyName, COUNT(*) AS n FROM Orders o JOIN Customers c ON o.CustomerID = c.CustomerID GROUP BY c.CustomerID ORDER BY n DESC LIMIT 5"
+  },
+  {
+    "id": "revenue_by_category",
+    "difficulty": "medium",
+    "question": "What is the total sales revenue per category, computed as unit price × quantity × (1 − discount) from order details? Show category name and revenue.",
+    "reference_sql": "SELECT c.CategoryName, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) FROM \"Order Details\" od JOIN Products p ON od.ProductID = p.ProductID JOIN Categories c ON p.CategoryID = c.CategoryID GROUP BY c.CategoryID"
+  },
+  {
+    "id": "products_per_supplier",
+    "difficulty": "medium",
+    "question": "How many products does each supplier provide? Show supplier company name and count.",
+    "reference_sql": "SELECT s.CompanyName, COUNT(*) FROM Products p JOIN Suppliers s ON p.SupplierID = s.SupplierID GROUP BY s.SupplierID"
+  },
+  {
+    "id": "orders_by_year",
+    "difficulty": "medium",
+    "question": "How many orders were placed each year?",
+    "reference_sql": "SELECT strftime('%Y', OrderDate) AS Year, COUNT(*) FROM Orders GROUP BY Year"
+  },
+  {
+    "id": "avg_freight_by_shipper",
+    "difficulty": "medium",
+    "question": "What is the average freight cost for each shipper? Show shipper company name and average freight.",
+    "reference_sql": "SELECT s.CompanyName, AVG(o.Freight) FROM Orders o JOIN Shippers s ON o.ShipVia = s.ShipperID GROUP BY s.ShipperID"
+  },
+  {
+    "id": "top_products_by_quantity",
+    "difficulty": "medium",
+    "question": "Which 5 products have the highest total quantity ordered? Show product name and total quantity.",
+    "reference_sql": "SELECT p.ProductName, SUM(od.Quantity) AS q FROM \"Order Details\" od JOIN Products p ON od.ProductID = p.ProductID GROUP BY p.ProductID ORDER BY q DESC LIMIT 5"
+  },
+  {
+    "id": "unshipped_orders",
+    "difficulty": "medium",
+    "question": "How many orders have not been shipped yet (no shipped date)?",
+    "reference_sql": "SELECT COUNT(*) FROM Orders WHERE ShippedDate IS NULL"
+  },
+  {
+    "id": "top_ship_countries",
+    "difficulty": "medium",
+    "question": "Which 5 ship countries received the most orders? Show country and order count.",
+    "reference_sql": "SELECT ShipCountry, COUNT(*) AS n FROM Orders GROUP BY ShipCountry ORDER BY n DESC LIMIT 5"
+  },
+  {
+    "id": "employee_managers",
+    "difficulty": "medium",
+    "question": "For each employee who has a manager, show the employee's first and last name and the manager's first and last name.",
+    "reference_sql": "SELECT e.FirstName, e.LastName, m.FirstName, m.LastName FROM Employees e JOIN Employees m ON e.ReportsTo = m.EmployeeID"
+  },
+  {
+    "id": "territories_per_region",
+    "difficulty": "medium",
+    "question": "How many territories are in each region? Show region description and count.",
+    "reference_sql": "SELECT r.RegionDescription, COUNT(*) FROM Territories t JOIN Regions r ON t.RegionID = r.RegionID GROUP BY r.RegionID"
+  },
+  {
+    "id": "suppliers_per_country",
+    "difficulty": "medium",
+    "question": "How many suppliers are there in each country?",
+    "reference_sql": "SELECT Country, COUNT(*) FROM Suppliers GROUP BY Country"
+  },
+  {
+    "id": "late_orders",
+    "difficulty": "medium",
+    "question": "How many orders were shipped after their required date?",
+    "reference_sql": "SELECT COUNT(*) FROM Orders WHERE ShippedDate > RequiredDate"
+  },
+  {
+    "id": "products_above_avg_price",
+    "difficulty": "medium",
+    "question": "How many products are priced above the average product price?",
+    "reference_sql": "SELECT COUNT(*) FROM Products WHERE UnitPrice > (SELECT AVG(UnitPrice) FROM Products)"
+  },
+  {
+    "id": "beverage_products",
+    "difficulty": "medium",
+    "question": "List the names of products in the Beverages category.",
+    "reference_sql": "SELECT p.ProductName FROM Products p JOIN Categories c ON p.CategoryID = c.CategoryID WHERE c.CategoryName = 'Beverages'"
+  },
+  {
+    "id": "territories_per_employee",
+    "difficulty": "medium",
+    "question": "How many territories is each employee assigned to? Show first name, last name and count.",
+    "reference_sql": "SELECT e.FirstName, e.LastName, COUNT(*) FROM EmployeeTerritories et JOIN Employees e ON et.EmployeeID = e.EmployeeID GROUP BY e.EmployeeID"
+  },
+  {
+    "id": "top_customer_revenue",
+    "difficulty": "hard",
+    "question": "Which customer has generated the highest total revenue (unit price × quantity × (1 − discount))? Give the company name.",
+    "reference_sql": "SELECT c.CompanyName FROM \"Order Details\" od JOIN Orders o ON od.OrderID = o.OrderID JOIN Customers c ON o.CustomerID = c.CustomerID GROUP BY c.CustomerID ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 1"
+  },
+  {
+    "id": "top_employee_revenue_2022",
+    "difficulty": "hard",
+    "question": "Which employee generated the most sales revenue (unit price × quantity × (1 − discount)) from orders placed in 2022? Give first and last name.",
+    "reference_sql": "SELECT e.FirstName, e.LastName FROM \"Order Details\" od JOIN Orders o ON od.OrderID = o.OrderID JOIN Employees e ON o.EmployeeID = e.EmployeeID WHERE strftime('%Y', o.OrderDate) = '2022' GROUP BY e.EmployeeID ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 1"
+  },
+  {
+    "id": "best_product_per_category",
+    "difficulty": "hard",
+    "question": "For each category, which product has the highest total quantity ordered? Show category name and product name.",
+    "reference_sql": "WITH q AS (SELECT c.CategoryName, p.ProductName, RANK() OVER (PARTITION BY c.CategoryID ORDER BY SUM(od.Quantity) DESC) AS r FROM \"Order Details\" od JOIN Products p ON od.ProductID = p.ProductID JOIN Categories c ON p.CategoryID = c.CategoryID GROUP BY p.ProductID) SELECT CategoryName, ProductName FROM q WHERE r = 1"
+  },
+  {
+    "id": "avg_order_value",
+    "difficulty": "hard",
+    "question": "What is the average order value, where an order's value is the sum of unit price × quantity × (1 − discount) over its line items?",
+    "reference_sql": "SELECT AVG(v) FROM (SELECT SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) AS v FROM \"Order Details\" od GROUP BY od.OrderID)"
+  },
+  {
+    "id": "orders_over_5_products",
+    "difficulty": "hard",
+    "question": "How many orders contain more than 5 distinct products?",
+    "reference_sql": "SELECT COUNT(*) FROM (SELECT OrderID FROM \"Order Details\" GROUP BY OrderID HAVING COUNT(DISTINCT ProductID) > 5)"
+  },
+  {
+    "id": "revenue_by_year",
+    "difficulty": "hard",
+    "question": "What is the total sales revenue (unit price × quantity × (1 − discount)) for each year of order date?",
+    "reference_sql": "SELECT strftime('%Y', o.OrderDate) AS Year, SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) FROM \"Order Details\" od JOIN Orders o ON od.OrderID = o.OrderID GROUP BY Year"
+  },
+  {
+    "id": "shipper_most_freight_2021",
+    "difficulty": "hard",
+    "question": "Which shipper had the highest total freight cost for orders placed in 2021? Give the company name.",
+    "reference_sql": "SELECT s.CompanyName FROM Orders o JOIN Shippers s ON o.ShipVia = s.ShipperID WHERE strftime('%Y', o.OrderDate) = '2021' GROUP BY s.ShipperID ORDER BY SUM(o.Freight) DESC LIMIT 1"
+  },
+  {
+    "id": "top_supplier_revenue",
+    "difficulty": "hard",
+    "question": "Which supplier's products generated the most sales revenue (unit price × quantity × (1 − discount))? Give the supplier company name.",
+    "reference_sql": "SELECT s.CompanyName FROM \"Order Details\" od JOIN Products p ON od.ProductID = p.ProductID JOIN Suppliers s ON p.SupplierID = s.SupplierID GROUP BY s.SupplierID ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 1"
+  },
+  {
+    "id": "customers_all_categories",
+    "difficulty": "hard",
+    "question": "How many customers have ordered products from every category?",
+    "reference_sql": "SELECT COUNT(*) FROM (SELECT o.CustomerID FROM Orders o JOIN \"Order Details\" od ON o.OrderID = od.OrderID JOIN Products p ON od.ProductID = p.ProductID GROUP BY o.CustomerID HAVING COUNT(DISTINCT p.CategoryID) = (SELECT COUNT(*) FROM Categories))"
+  },
+  {
+    "id": "discontinued_revenue_share",
+    "difficulty": "hard",
+    "question": "What total sales revenue (unit price × quantity × (1 − discount)) came from discontinued products?",
+    "reference_sql": "SELECT SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) FROM \"Order Details\" od JOIN Products p ON od.ProductID = p.ProductID WHERE p.Discontinued = 1"
+  }
+]

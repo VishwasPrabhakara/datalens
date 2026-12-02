@@ -16,13 +16,13 @@ automatic visualizations.
 ## What It Demonstrates
 
 - Database schema profiling and document construction at connection time
-- Hybrid FAISS and BM25 retrieval with Reciprocal Rank Fusion
+- Adaptive schema selection: the full schema for small databases (≤20 tables), hybrid FAISS + BM25 retrieval with Reciprocal Rank Fusion above that
 - Gemini-based SQL generation grounded in retrieved tables and columns
 - A read-only SQL policy enforced with `sqlglot`
 - Database-aware validation with `EXPLAIN` before execution
 - Error-guided correction for failed generations, with bounded retries
 - Result-size limits, heuristic chart selection, and generated summaries
-- Offline unit tests, GitHub Actions CI, and a reproducible Chinook benchmark
+- Offline unit tests, GitHub Actions CI, and a 96-question benchmark with ablations, including a 208-table stress test
 
 This is a portfolio project and experimental analytics assistant, not a
 production database administration tool.
@@ -32,7 +32,7 @@ production database administration tool.
 | Component | Responsibility |
 |---|---|
 | `SchemaProfiler` | Inspects tables, columns, and sample rows; generates table descriptions |
-| `SchemaRetriever` | Combines semantic and keyword retrieval over schema documents |
+| `SchemaRetriever` | Sends every table for small schemas; otherwise combines semantic and keyword retrieval |
 | `SQLAgent` | Generates one SQL query using the retrieved schema context |
 | `Validator` | Rejects non-read-only or multi-statement SQL, then runs `EXPLAIN` |
 | `Correction loop` | Sends validation feedback back to the SQL agent for up to three attempts |
@@ -54,46 +54,87 @@ See [SECURITY.md](SECURITY.md) for the complete data-handling guidance.
 
 ## Evaluation
 
-The repository includes 15 natural-language questions over the public Chinook
-database. Each generated query is executed and compared with a reference query.
+96 natural-language questions over two public databases (55 Chinook, 41
+Northwind), each tagged easy / medium / hard. Every generated query is executed
+and its result compared with a reference query's result (row and column order
+ignored, values compared at 6 decimal places). All reference queries were
+checked to return non-empty, tie-free answers.
 
-### Chinook Results
+Three configurations are compared:
 
-Single run performed in June 2026 using `gemini-2.5-flash`,
-`gemini-embedding-001`, hybrid FAISS/BM25 retrieval, and `top_k=5`.
+- **Baseline** — the full schema in one prompt, a single attempt, no correction.
+- **DataLens top-5** — hybrid retrieval of 5 tables + up to 3 correction rounds.
+- **DataLens adaptive** — the full schema when a database has ≤20 tables,
+  retrieval above that, correction loop in both cases (current default).
 
-| Metric | Result |
-|---|---:|
-| Questions | 15 |
-| First-attempt valid SQL | 14/15 (93.3%) |
-| Final valid SQL | 14/15 (93.3%) |
-| Execution success | 14/15 (93.3%) |
-| Exact result match | 12/15 (80.0%) |
-| Average corrections | 0.0 |
-| Average generation latency | 3.74 seconds |
+Single runs in December 2026 with `gemini-2.5-flash` and `gemini-embedding-001`.
 
-The three non-matching cases are useful failure signals:
+### Small schemas (Chinook 11 tables, Northwind 13 tables)
 
-- **Retrieval miss:** the question asking for the artist with the most tracks
-  did not retrieve the `Artist` table, so the model returned `NO_ANSWER`.
-- **Interpretation mismatch:** “playlists contain the most tracks” produced
-  only the playlists tied for the maximum, while the reference expected a
-  complete descending ranking.
-- **Tie-order mismatch:** the expensive-tracks query returned valid top-priced
-  tracks, but selected a different set among equal-price rows because it did
-  not apply the reference query's secondary alphabetical ordering.
+| Configuration | Exact result match | Hard questions | Avg latency |
+|---|---:|---:|---:|
+| Baseline | 90/96 (93.8%) | 19/22 (86%) | 0.7–1.5 s |
+| DataLens top-5 | 87/96 (90.6%) | 16/22 (73%) | 1.1–1.8 s |
+| **DataLens adaptive** | **92/96 (95.8%)** | **20/22 (91%)** | 0.8–1.6 s |
 
-These figures are from one model run on a small public database, not a claim of
-general text-to-SQL accuracy. LLM output and latency can vary between runs, and
-the exact-result evaluator is intentionally strict about tied rows.
+Top-5 retrieval dropped tables that multi-join questions needed (for example
+`Genre` or `"Order Details"`), and the model returned `NO_ANSWER`. Sending the
+whole schema fixed every one of those cases. On Northwind the correction loop
+raised valid SQL from 85% to 93% in the top-5 run.
+
+### Large-schema stress test (208 tables)
+
+Chinook and Northwind were merged with 184 distractor tables from the public
+[Spider](https://yale-lily.github.io/spider) databases
+(`scripts/build_large_schema_db.py`; Spider's own Chinook copy is excluded).
+The same 96 questions were asked.
+
+| Configuration | Exact result match | Hard questions | Avg latency |
+|---|---:|---:|---:|
+| **Baseline (all 208 tables in the prompt)** | **81/96 (84.4%)** | 15/22 (68%) | 1.8 s |
+| DataLens, retrieval top-5 | 71/96 (74.0%) | 10/22 (45%) | 1.1 s |
+| DataLens, retrieval top-10 | 76/96 (79.2%) | 10/22 (45%) | 1.3 s |
+
+What this shows, honestly:
+
+- **Retrieval is the current bottleneck at scale.** Similarity search finds
+  tables named in the question (`Genre`, `Track`, `Customer`) but misses the
+  bridge tables needed to join them (`Invoice`, `InvoiceLine`), so hard
+  questions fail. A larger `k` helped Chinook (34 → 42) but hurt Northwind
+  (37 → 34) by adding unrelated tables.
+- **The full-schema prompt stayed more accurate**, at roughly 1.7× the latency
+  and far more prompt tokens, and it began making syntax errors (e.g. quoting
+  `"Order Details"`). It would not scale to schemas that exceed the context window.
+- **Caveat:** Chinook and Northwind both contain customer and employee tables,
+  so a few easy questions (e.g. "How many customers are there?") are genuinely
+  ambiguous in the merged database and affect every configuration.
+- **Next step (not yet implemented):** foreign-key graph expansion — add the
+  tables on join paths between retrieved tables. The merged database already
+  carries the foreign keys this needs.
+
+### Known limits of the evaluation
+
+- Single runs; LLM output and latency vary between runs.
+- Exact-match scoring is strict about output shape. Several "failures" are
+  correct answers in a different form (e.g. `"Margaret Park"` vs separate
+  first/last-name columns, or an extra revenue column).
+- Two well-known sample databases, not a general claim of text-to-SQL accuracy.
+
+### Reproduce
 
 ```powershell
 $env:GOOGLE_API_KEY="your-key"
-python -m scripts.run_benchmark
+python -m scripts.run_benchmark                                   # Chinook, DataLens
+python -m scripts.run_benchmark --mode baseline                   # Chinook, baseline
+python -m scripts.run_benchmark --database northwind.db --questions benchmarks/northwind_questions.json
+
+# Large-schema stress test: download the Spider databases into spider_data/ first
+python -m scripts.build_large_schema_db --extra "spider_data/database/*/*.sqlite" --output large_schema_v2.db
+python -m scripts.run_benchmark --database large_schema_v2.db --questions benchmarks/chinook_questions.json --top-k 10
 ```
 
-Results are written to `benchmark_results/chinook_results.json` and are ignored
-by Git by default.
+Results are written to `benchmark_results/` (one JSON per database, question
+set and mode, with a per-difficulty breakdown) and are ignored by Git.
 
 ## Run Locally
 

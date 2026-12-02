@@ -72,7 +72,7 @@ class SQLAgent:
             schema=schema,
             dialect=dialect,
         )
-        raw = self.llm.invoke(prompt).content
+        raw = self.llm.invoke(prompt).text
         return _clean_sql(raw)
 
     def correct(
@@ -92,5 +92,5 @@ class SQLAgent:
             schema=schema,
             dialect=dialect,
         )
-        raw = self.llm.invoke(prompt).content
+        raw = self.llm.invoke(prompt).text
         return _clean_sql(raw)

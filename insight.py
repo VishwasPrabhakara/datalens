@@ -180,7 +180,7 @@ class InsightAgent:
             result_preview=preview,
         )
         try:
-            return self.llm.invoke(prompt).content.strip()
+            return self.llm.invoke(prompt).text.strip()
         except Exception:
             return f"Query returned {len(df)} rows."
 
